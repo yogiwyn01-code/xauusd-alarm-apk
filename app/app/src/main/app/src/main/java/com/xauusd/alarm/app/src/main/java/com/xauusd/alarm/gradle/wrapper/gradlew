@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+set -eu
+
+GRADLE_VERSION="8.7"
+GRADLE_ZIP="gradle-${GRADLE_VERSION}-bin.zip"
+GRADLE_URL="https://services.gradle.org/distributions/${GRADLE_ZIP}"
+CACHE_DIR="${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists/${GRADLE_ZIP}/manual"
+DIST_DIR="${CACHE_DIR}/gradle-${GRADLE_VERSION}"
+
+if [ ! -x "${DIST_DIR}/bin/gradle" ]; then
+  mkdir -p "${CACHE_DIR}"
+  curl -fsSL "${GRADLE_URL}" -o "${CACHE_DIR}/${GRADLE_ZIP}"
+  unzip -qo "${CACHE_DIR}/${GRADLE_ZIP}" -d "${CACHE_DIR}"
+  chmod +x "${DIST_DIR}/bin/gradle"
+fi
+
+exec "${DIST_DIR}/bin/gradle" "$@"
